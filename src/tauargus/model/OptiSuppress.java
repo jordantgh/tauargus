@@ -1026,6 +1026,8 @@ public class OptiSuppress {
     */
     
     public static void RunRounder(TableSet tableSet, final PropertyChangeListener propertyChangeListener) throws ArgusException, IOException{
+        // The extra-time prompt is interactive only. Headless runs keep the
+        // solver callback active without constructing a Swing dialog.
         final DialogStopTime rdialog = java.awt.GraphicsEnvironment.isHeadless() ? null : new DialogStopTime(null,true);
         RCallback jRCallback = new RCallback(){
             @Override
@@ -1498,6 +1500,8 @@ public class OptiSuppress {
     }
 
     public static void RunOptimal(TableSet tableSet, final PropertyChangeListener propertyChangeListener, Boolean inverseWeight, Boolean externalJJFile, int maxTime) throws ArgusException, FileNotFoundException, IOException{
+        // Optimal suppression uses the same optional operator prompt; batch
+        // execution must be able to continue without a graphical display.
         final DialogStopTime dialog = java.awt.GraphicsEnvironment.isHeadless() ? null : new DialogStopTime(null,true);
         ICallback jCallback = new ICallback(){
             @Override

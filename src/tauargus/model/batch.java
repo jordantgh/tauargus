@@ -82,6 +82,8 @@ public class batch {
     
     public static void setBatchDataPath (String f){
         batchDataPath = FilenameUtils.normalizeNoEndSeparator(f);
+        // Batch files can run on any supported OS; do not append a
+        // Windows-specific path separator.
         if (!batchDataPath.endsWith(File.separator)){batchDataPath = batchDataPath + File.separator;}
     }
 

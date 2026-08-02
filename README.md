@@ -1,3 +1,10 @@
+> [!NOTE]
+> This fork maintains portability and headless-execution improvements for
+> Tau-Argus. It preserves the interactive desktop application while allowing
+> batch processing on systems without a graphical display, and replaces
+> machine-specific paths with project-local, platform-neutral paths. The
+> upstream project is [sdcTools/tauargus](https://github.com/sdcTools/tauargus).
+
 <!-- badges: start -->
 [![GitHub last
 commit](https://img.shields.io/github/last-commit/sdcTools/tauargus.svg?logo=github)](https://github.com/sdcTools/tauargus/commits/master)

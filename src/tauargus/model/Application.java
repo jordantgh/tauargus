@@ -83,10 +83,15 @@ public class Application {
     public static int solverSelected;
     public static int generalMaxHitasTime;
     public static boolean SaveDebugHiTaS = false;
+    // Constructing a Swing frame eagerly prevents command-line use in a
+    // headless JVM. Interactive code creates it on first use instead.
     public static FrameInfo windowInfo = null;
     public static boolean windowInfoIsOpen = false;
     private static String manualPath;
 
+    /**
+     * Returns the progress window, creating it only for interactive use.
+     */
     public static FrameInfo getWindowInfo() {
         if (windowInfo == null) {
             windowInfo = new FrameInfo();
@@ -149,6 +154,8 @@ public class Application {
     }
     
     static{
+        // SPSS integration is optional for batch processing and depends on a
+        // desktop installation, so do not probe or load it in headless mode.
         if (!java.awt.GraphicsEnvironment.isHeadless()) {
             try{
                 ClassPathHack.loadLibrary(new File(getSpssVersion(), "spssjavaplugin.jar"));
