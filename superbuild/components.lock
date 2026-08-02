@@ -13,8 +13,8 @@ CRP_REF=7c3607c4a46a97139fd29d2df9dcab8b47177be7
 TAUHITAS_REPO=https://github.com/jordantgh/tauhitas.git
 TAUHITAS_REF=v4.3.2.2-jordantgh.2
 
-TAUROUNDER_REPO=https://github.com/jordantgh/taurounder.git
-TAUROUNDER_REF=v2.1.0.1-jordantgh.1
+TAUROUNDER_REPO=https://github.com/sdcTools/taurounder.git
+TAUROUNDER_REF=b6342cadeffedbc8ac4397516b258e5a79c5e951
 
 LIBTAUARGUS_REPO=https://github.com/sdcTools/libtauargus.git
 LIBTAUARGUS_REF=11841ccf960264baf392e83f94e6e9e9d7e36a5d

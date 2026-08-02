@@ -136,10 +136,15 @@ compile_taurounder() {
   generated=${GENERATED_JAVA_DIR}/tauargus/extern/taurounder
   mkdir -p "${out}" "${generated}"
   cd "${COMPONENTS_DIR}/taurounder"
-  swig -c++ -I./src -java -package tauargus.extern.taurounder \
+  # Upstream declares its public controller with Microsoft's __declspec.
+  # Defining that declaration as empty is ordinary non-Windows toolchain
+  # configuration: it lets us build the untouched, locked upstream source and
+  # avoids carrying a source-only fork or rewriting the checkout during build.
+  swig '-D__declspec(attribute)=' -c++ -I./src -java \
+    -package tauargus.extern.taurounder \
     -outdir "${generated}" -o "${out}/RounderCtrl_wrap.cpp" RounderCtrl.swg
 
-  cxxflags="-O2 -w -fPIC -fno-strict-aliasing -std=c++11 -I./src ${JAVA_INCLUDE}"
+  cxxflags="-O2 -w -fPIC -fno-strict-aliasing -std=c++11 -D__declspec(attribute)= -I./src ${JAVA_INCLUDE}"
   objects=""
   for source_file in src/RounderCtrl.cpp "${out}/RounderCtrl_wrap.cpp"; do
     object=${out}/$(basename "${source_file}").o

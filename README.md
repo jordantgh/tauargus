@@ -48,9 +48,11 @@ launcher is `dist/linux/bin/tauargus`.
 
 [`superbuild/components.lock`](superbuild/components.lock) is the source bill
 of materials. It pins every sibling repository and the SCIP/SoPlex versions
-that have been tested together. Linux portability changes are committed and
-tagged in the relevant component forks referenced by that lock; the build does
-not patch or otherwise rewrite component source files.
+that have been tested together. Required source portability changes are
+committed and tagged in the relevant component forks referenced by that lock;
+components that need only standard platform build flags remain pinned directly
+to their upstream repositories. The build does not patch or otherwise rewrite
+component source files.
 
 The container is only the reference build environment. The individual scripts
 under `superbuild/` can also run directly on a Debian-compatible Linux host:

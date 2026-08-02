@@ -16,10 +16,18 @@ libtauargus ───────────┘
 arguslibrary ─────────────────────────────────────────> Tau-Argus
 ```
 
-`components.lock` is the compatibility contract. Component forks are used
-where portable source changes are required. The build never applies patches or
-edits fetched component source; SWIG output and compiler products are written
-under the generated build directory.
+`components.lock` is the compatibility contract. Component forks are used only
+where portable source changes are genuinely required. Ordinary platform
+compiler definitions are kept in this integration layer when the locked
+upstream source can remain unchanged. The build never applies patches or edits
+fetched component source; SWIG output and compiler products are written under
+the generated build directory.
+
+The current Linux graph therefore uses the maintained `tauhitas` fork for its
+case-sensitive header and portable export fixes, but consumes `taurounder`
+directly from upstream. TauRounder's Windows-only export annotation is handled
+as a SWIG/C++ platform definition, with its checkout verified clean after the
+build.
 
 ## Entry points
 
@@ -43,13 +51,16 @@ Linux host.
 
 ## Updating a component
 
-1. Make source-level portability changes in the component's maintained fork;
-   do not add build-time substitutions or patch application.
-2. Test and tag that component with a version that identifies it as a fork
-   release.
-3. Update its repository and immutable ref in `components.lock`.
-4. Run `make linux-test`.
-5. Review the generated `doc/components.lock` and `BUILD-MANIFEST.txt` in the
+1. First determine whether ordinary build configuration supports the untouched
+   upstream source. Never add build-time substitutions or patch application.
+2. If a source-level portability change is required, make it in the component's
+   maintained fork and add comments explaining the platform behaviour.
+3. Test and tag a changed component with a version that identifies it as a fork
+   release; otherwise pin the untouched upstream repository to an immutable
+   release tag or full commit ID.
+4. Update its repository and immutable ref in `components.lock`.
+5. Run `make linux-test`.
+6. Review the generated `doc/components.lock` and `BUILD-MANIFEST.txt` in the
    distribution before tagging a Tau-Argus release.
 
 Untouched upstream components may remain pinned to full commit IDs when they do
