@@ -1,0 +1,12 @@
+.git
+.tauargus-build
+build
+dist
+nbproject/private
+32bitdlls
+64bitdlls
+doc
+*.dll
+*.exe
+*.pdf
+TauArgus.jar

@@ -73,7 +73,73 @@ MYMAKEFLAGS      = 'JAVADIR=$(JAVADIR)' 'GNUDIR=$(GNUDIR)' 'BITS=$(BITS)'\
                    'RM=$(RM)' 'CP=$(CP)' '32BIT=$(32BIT)'
 
 #targets
-.PHONY: CSP CRP modular rounder arguslib
+.DEFAULT_GOAL := all
+
+.PHONY: CSP CRP modular rounder arguslib \
+	linux-build linux-test linux-dist \
+	linux-fetch-local linux-native-local linux-java-local linux-stage-local linux-test-local
+
+# Portable Linux superbuild
+# -------------------------
+# These targets deliberately live alongside the historical Windows/NetBeans
+# orchestration above. The container targets are the reproducible entry point;
+# the local targets expose the same scripts for Linux build hosts.
+DOCKER                  ?= docker
+LINUX_DOCKERFILE        ?= superbuild/linux/Dockerfile
+LINUX_BUILD_ROOT        ?= $(CURDIR)/.tauargus-build/linux
+LINUX_COMPONENTS_DIR    ?= $(LINUX_BUILD_ROOT)/src
+LINUX_STAGE_DIR         ?= $(LINUX_BUILD_ROOT)/stage/tauargus
+LINUX_DIST_DIR          ?= $(CURDIR)/dist/linux
+TAUARGUS_VERSION        ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo source)
+MAKEJOBS                ?= 2
+
+linux-build:
+	$(DOCKER) build --file $(LINUX_DOCKERFILE) --target build \
+		--build-arg MAKEJOBS=$(MAKEJOBS) \
+		--build-arg TAUARGUS_VERSION=$(TAUARGUS_VERSION) .
+
+linux-test:
+	$(DOCKER) build --file $(LINUX_DOCKERFILE) --target test \
+		--build-arg MAKEJOBS=$(MAKEJOBS) \
+		--build-arg TAUARGUS_VERSION=$(TAUARGUS_VERSION) .
+
+linux-dist:
+	$(DOCKER) build --file $(LINUX_DOCKERFILE) --target artifact \
+		--build-arg MAKEJOBS=$(MAKEJOBS) \
+		--build-arg TAUARGUS_VERSION=$(TAUARGUS_VERSION) \
+		--output type=local,dest=$(LINUX_DIST_DIR) .
+
+linux-fetch-local:
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+		sh superbuild/fetch-components.sh
+
+linux-native-local: linux-fetch-local
+	TAUARGUS_BUILD_ROOT="$(LINUX_BUILD_ROOT)" \
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+		MAKEJOBS="$(MAKEJOBS)" sh superbuild/linux/build-native.sh
+	TAUARGUS_BUILD_ROOT="$(LINUX_BUILD_ROOT)" \
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+		sh superbuild/verify-component-sources.sh
+
+linux-java-local: linux-native-local
+	TAUARGUS_BUILD_ROOT="$(LINUX_BUILD_ROOT)" \
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+		sh superbuild/build-java.sh
+	TAUARGUS_BUILD_ROOT="$(LINUX_BUILD_ROOT)" \
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+		sh superbuild/verify-component-sources.sh
+
+linux-stage-local: linux-java-local
+	TAUARGUS_BUILD_ROOT="$(LINUX_BUILD_ROOT)" \
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+	TAUARGUS_STAGE_DIR="$(LINUX_STAGE_DIR)" \
+		TAUARGUS_INCLUDE_JRE=1 sh superbuild/stage-runtime.sh
+
+linux-test-local: linux-stage-local
+	TAUARGUS_BUILD_ROOT="$(LINUX_BUILD_ROOT)" \
+	TAUARGUS_COMPONENTS_DIR="$(LINUX_COMPONENTS_DIR)" \
+	TAUARGUS_STAGE_DIR="$(LINUX_STAGE_DIR)" \
+		sh superbuild/run-smoke-tests.sh
 
 all: modular rounder arguslib
 

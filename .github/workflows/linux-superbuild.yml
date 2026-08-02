@@ -1,0 +1,43 @@
+name: Linux superbuild
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build and run integration tests
+        run: make linux-test MAKEJOBS=2
+
+      - name: Export the tested distribution
+        run: make linux-dist MAKEJOBS=2
+
+      - name: Inspect the distribution
+        run: |
+          set -euo pipefail
+          test -x dist/linux/bin/tauargus
+          test -x dist/linux/jre/bin/java
+          test -f dist/linux/TauArgus.jar
+          test -f dist/linux/BUILD-MANIFEST.txt
+          find dist/linux/lib/native -maxdepth 1 -xtype l -print | tee /tmp/broken-links
+          test ! -s /tmp/broken-links
+          if ldd dist/linux/lib/native/*.so* 2>/dev/null | grep "not found"; then
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tauargus-linux-${{ github.sha }}
+          path: dist/linux

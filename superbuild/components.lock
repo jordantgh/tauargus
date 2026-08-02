@@ -1,0 +1,37 @@
+# Component revisions validated together by the Tau-Argus superbuild.
+#
+# Keep refs immutable: use an upstream release tag when one exists and a full
+# commit ID otherwise. Updating this file changes the source bill of materials
+# and therefore requires a complete integration-test run.
+
+CSP_REPO=https://github.com/sdcTools/CSP.git
+CSP_REF=9305d4c7802bac60c98c2dc69653c5c99b643184
+
+CRP_REPO=https://github.com/sdcTools/CRP.git
+CRP_REF=7c3607c4a46a97139fd29d2df9dcab8b47177be7
+
+TAUHITAS_REPO=https://github.com/jordantgh/tauhitas.git
+TAUHITAS_REF=v4.3.2.2-jordantgh.2
+
+TAUROUNDER_REPO=https://github.com/jordantgh/taurounder.git
+TAUROUNDER_REF=v2.1.0.1-jordantgh.1
+
+LIBTAUARGUS_REPO=https://github.com/sdcTools/libtauargus.git
+LIBTAUARGUS_REF=11841ccf960264baf392e83f94e6e9e9d7e36a5d
+
+ARGUSLIBRARY_REPO=https://github.com/sdcTools/arguslibrary.git
+ARGUSLIBRARY_REF=a9eb975980393aaf41b727e915621fb31c9f38e6
+
+# checkTauArgus supplies the public batch fixtures used by the integration test.
+CHECKTAUARGUS_REPO=https://github.com/sdcTools/checkTauArgus.git
+CHECKTAUARGUS_REF=d5dbee1708efa205bdca0e6cc634690115d161c3
+
+# These versions match the solver API expected by CSP and CRP.
+SCIP_VERSION=3.1.1
+SOPLEX_VERSION=2.0.1
+SCIP_ARCHIVE=scipoptsuite-3.1.1.tgz
+# The historical upstream endpoint is retained as provenance; the build uses a
+# checksum-verified GitHub release mirror because that endpoint is unreliable.
+SCIPOPTSUITE_ORIGIN_URL=https://scipopt.org/download/release/scipoptsuite-3.1.1.tgz
+SCIPOPTSUITE_URL=https://github.com/jordantgh/tauargus/releases/download/deps-scipoptsuite-3.1.1/scipoptsuite-3.1.1.tgz
+SCIPOPTSUITE_SHA256=6b3d6f787c6f34bb3e1044a2fce5d9fef6f14521549b2ce8fa6a65d5bdc63482

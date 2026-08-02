@@ -11,7 +11,10 @@
     <description>Builds, tests, and runs the project TauArgus.</description>
     <import file="nbproject/build-impl.xml"/>
     
-    <target name="-post-jar">
+    <!-- The desktop build keeps the historical root-level JAR. The portable
+         superbuild disables this copy so all generated output stays in its
+         isolated build directory and the source checkout remains unchanged. -->
+    <target name="-post-jar" unless="skip.root.jar.copy">
         <copy file="${dist.jar}" todir="${basedir}"/> <!-- copy build jar file to main tauargus directory -->
     </target>
     <!--
