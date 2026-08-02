@@ -83,9 +83,17 @@ public class Application {
     public static int solverSelected;
     public static int generalMaxHitasTime;
     public static boolean SaveDebugHiTaS = false;
-    public static FrameInfo windowInfo = new FrameInfo();
+    public static FrameInfo windowInfo = null;
     public static boolean windowInfoIsOpen = false;
     private static String manualPath;
+
+    public static FrameInfo getWindowInfo() {
+        if (windowInfo == null) {
+            windowInfo = new FrameInfo();
+        }
+        return windowInfo;
+    }
+
     public static String batchDataPath;
 
     private static Variable freqVar = new Variable(null);
@@ -141,11 +149,12 @@ public class Application {
     }
     
     static{
-        try{
-            //ClassPathHack.addFile(getSpssVersion() + "\\spssjavaplugin.jar");
-            ClassPathHack.loadLibrary(new File(getSpssVersion() + "\\spssjavaplugin.jar"));
-        }//catch (IOException ex){System.out.print(ex.toString());}
-        catch (Exception ex){System.out.print(ex.toString());}
+        if (!java.awt.GraphicsEnvironment.isHeadless()) {
+            try{
+                ClassPathHack.loadLibrary(new File(getSpssVersion(), "spssjavaplugin.jar"));
+            }
+            catch (Exception ex){System.out.print(ex.toString());}
+        }
     }
         
     private static SpssUtilsTau spssUtils;
@@ -266,11 +275,11 @@ public class Application {
    
     public static void openInfoWindow(boolean openen){
         if (openen) {
-         windowInfo.setVisible(true);
-         windowInfo.setLocationRelativeTo(null);
+         getWindowInfo().setVisible(true);
+         getWindowInfo().setLocationRelativeTo(null);
          windowInfoIsOpen = true; 
         } else { 
-         windowInfo.setVisible(false);
+         if (windowInfo != null) windowInfo.setVisible(false);
          windowInfoIsOpen = false;
        }
     }

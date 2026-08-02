@@ -74,7 +74,7 @@ public class batch {
     
     static public void reportProgressInfo(String s){
         if(Application.windowInfoIsOpen){
-            Application.windowInfo.addText(s);
+            Application.getWindowInfo().addText(s);
         } else {
             System.out.println(s);            
         }    
@@ -82,7 +82,7 @@ public class batch {
     
     public static void setBatchDataPath (String f){
         batchDataPath = FilenameUtils.normalizeNoEndSeparator(f);
-        if (!batchDataPath.endsWith("\\")){batchDataPath = batchDataPath + "\\";}
+        if (!batchDataPath.endsWith(File.separator)){batchDataPath = batchDataPath + File.separator;}
     }
 
     private static boolean checkBatchDataPath (){
@@ -141,8 +141,8 @@ public class batch {
         firstCommand  = true; silent = false;
         if (Application.batchType() == Application.BATCH_FROMMENU) {
             Application.openInfoWindow(true);
-            Application.windowInfo.clearText(); // Start with an empty canvas, even when restarting a batchjob in same session
-            Application.windowInfo.addLabel("Progress of the batch proces");
+            Application.getWindowInfo().clearText(); // Start with an empty canvas, even when restarting a batchjob in same session
+            Application.getWindowInfo().addLabel("Progress of the batch proces");
         }    
         TAUARGUS.CleanAll();
         clearMetadatas();
