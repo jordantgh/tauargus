@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+APP_HOME=$(CDPATH= cd -- "${BIN_DIR}/.." && pwd)
+NATIVE=${APP_HOME}/lib/native
+PREFS=${TAUARGUS_PREFS:-${TMPDIR:-/tmp}/tauargus-prefs}
+JAVA_FLAGS=${TAUARGUS_OPTS:-${TAUARGUS_JAVA_OPTS:-${JAVA_OPTS:-}}}
+
+if [ -x "${APP_HOME}/jre/bin/java" ]; then
+  JAVA=${APP_HOME}/jre/bin/java
+else
+  JAVA=${JAVA:-java}
+fi
+
+if [ "$#" -eq 0 ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  cat <<USAGE
+Usage:
+  tauargus <batch.arb> [logbook] [tempdir] [batch-data-dir]
+
+Runs Tau-Argus in command-line batch mode. Relative input files are resolved
+from the batch file directory first, then from batch-data-dir when supplied.
+USAGE
+  exit 0
+fi
+
+export LD_LIBRARY_PATH="${NATIVE}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+mkdir -p "${PREFS}"
+exec "${JAVA}" ${JAVA_FLAGS} \
+  --add-opens java.base/java.net=ALL-UNNAMED \
+  -Djava.awt.headless=true \
+  -Djava.util.prefs.userRoot="${PREFS}" \
+  -Djava.library.path="${NATIVE}" \
+  -cp "${APP_HOME}/TauArgus.jar:${APP_HOME}/lib/*" \
+  tauargus.model.Application "$@"

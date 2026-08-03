@@ -91,3 +91,25 @@ rounder: CRP
 
 arguslib:
 	$(MAKE) $(MYMAKEFLAGS) clean all -C $(LIBTAUARGUSDIR)
+
+# Canonical Linux release entry points.  The historical Windows/NetBeans
+# targets above remain unchanged; Linux uses the locked CMake graph.
+TAUARGUS_RELEASE_IMAGE ?= tauargus-linux-release
+TAUARGUS_RELEASE_ARCHIVE ?= tauargus-4.2.5.3-jordantgh.5-linux-x86_64.tar.gz
+
+.PHONY: linux-configure linux-build linux-test linux-dist
+
+linux-configure:
+	cmake --preset linux-workspace
+
+linux-build: linux-configure
+	cmake --build --preset linux-workspace
+
+linux-test:
+	docker build --file containers/linux-toolchain.Dockerfile --tag $(TAUARGUS_RELEASE_IMAGE) .
+
+linux-dist: linux-test
+	$(MKDIR) -p dist/linux
+	docker create --name $(TAUARGUS_RELEASE_IMAGE)-export $(TAUARGUS_RELEASE_IMAGE) >/dev/null
+	docker cp $(TAUARGUS_RELEASE_IMAGE)-export:/src/$(TAUARGUS_RELEASE_ARCHIVE) dist/linux/$(TAUARGUS_RELEASE_ARCHIVE)
+	docker rm $(TAUARGUS_RELEASE_IMAGE)-export >/dev/null

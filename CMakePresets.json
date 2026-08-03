@@ -13,7 +13,7 @@
       "binaryDir": "${sourceDir}/.tauargus-build/cmake-workspace",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "TAUARGUS_COMPONENT_SOURCE_ROOT": "${sourceDir}/..",
+        "TAUARGUS_COMPONENT_SOURCE_ROOT": "$env{TAUARGUS_COMPONENT_SOURCE_ROOT}",
         "TAUARGUS_ENFORCE_LOCK": "OFF",
         "TAUARGUS_BUNDLE_JRE": "OFF"
       }

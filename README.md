@@ -4,6 +4,9 @@
 > batch processing on systems without a graphical display, and replaces
 > machine-specific paths with project-local, platform-neutral paths. The
 > upstream project is [sdcTools/tauargus](https://github.com/sdcTools/tauargus).
+> The Linux build is maintained here as a locked CMake/Ninja graph: generated
+> bindings and native outputs stay in the build directory, and releases record
+> the exact component revisions and toolchain inputs.
 
 <!-- badges: start -->
 [![GitHub last
@@ -25,6 +28,37 @@ This software is distributed on an "AS IS" basis without
 warranties or conditions of any kind, either express or implied.
 
 ## Building from source
+
+### Linux release build
+
+The supported Linux x86_64 build uses the pinned component commits in
+`components.lock.json`. It generates SWIG bindings, compiles the native
+libraries, builds the Java artifacts in isolated directories, runs the CTest
+batch/runtime checks, and creates a relocatable archive:
+
+```sh
+cmake --preset linux-release
+cmake --build --preset linux-release
+ctest --preset linux-release --output-on-failure
+cmake --install .tauargus-build/cmake-release --prefix dist/linux
+```
+
+For development against local component checkouts, set
+`TAUARGUS_COMPONENT_SOURCE_ROOT` to the directory containing those checkouts
+and use `linux-workspace`. It allows pre-existing component edits but fails if
+the build itself changes a component checkout:
+
+```sh
+export TAUARGUS_COMPONENT_SOURCE_ROOT=/path/to/component-checkouts
+cmake --preset linux-workspace
+cmake --build --preset linux-workspace
+ctest --preset linux-workspace --output-on-failure
+```
+
+`make linux-test` runs the same release build and tests in the pinned
+toolchain container; `make linux-dist` exports the tested CPack archive.
+
+### Existing Ant/NetBeans build
 
 Tau-Argus is a NetBeans-generated Ant project that targets Java 8 bytecode.
 This repository contains the Java application, but it is not by itself a
