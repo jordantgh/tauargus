@@ -1026,10 +1026,13 @@ public class OptiSuppress {
     */
     
     public static void RunRounder(TableSet tableSet, final PropertyChangeListener propertyChangeListener) throws ArgusException, IOException{
-        DialogStopTime rdialog = new DialogStopTime(null,true);
+        // The extra-time prompt is interactive only. Headless runs keep the
+        // solver callback active without constructing a Swing dialog.
+        final DialogStopTime rdialog = java.awt.GraphicsEnvironment.isHeadless() ? null : new DialogStopTime(null,true);
         RCallback jRCallback = new RCallback(){
             @Override
             public int SetExtraTime(){
+                if (rdialog == null) { return 0; }
                 rdialog.HideForRounder();
                 rdialog.SetUB(DUB);
                 rdialog.SetLB(DLB);
@@ -1244,7 +1247,7 @@ public class OptiSuppress {
             throw new ArgusException("Error in the rounding procedure\n" + ex.getMessage());
         }
         finally{ // cleanup
-            rdialog.dispose();
+            if (rdialog != null) rdialog.dispose();
             jRCallback.delete();
         }
     } 
@@ -1497,10 +1500,13 @@ public class OptiSuppress {
     }
 
     public static void RunOptimal(TableSet tableSet, final PropertyChangeListener propertyChangeListener, Boolean inverseWeight, Boolean externalJJFile, int maxTime) throws ArgusException, FileNotFoundException, IOException{
-        DialogStopTime dialog = new DialogStopTime(null,true);    
+        // Optimal suppression uses the same optional operator prompt; batch
+        // execution must be able to continue without a graphical display.
+        final DialogStopTime dialog = java.awt.GraphicsEnvironment.isHeadless() ? null : new DialogStopTime(null,true);
         ICallback jCallback = new ICallback(){
             @Override
             public int SetStopTime(){
+                if (dialog == null) { return 0; }
                 dialog.SetUB(UB);
                 dialog.SetLB(LB);
                 dialog.SetDiff(Diff);
@@ -1609,7 +1615,7 @@ public class OptiSuppress {
             throw new ArgusException("An error occured while processing the output of Optimal");
         }
         finally{ // cleanup
-            dialog.dispose();
+            if (dialog != null) dialog.dispose();
             jCallback.delete();
         }
         if (externalJJFile){return;}
