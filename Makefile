@@ -8,13 +8,15 @@
 #	    So e.g. "make SOLVER=SC,CP" would only compile for Cplex and SCIP
 ######################################################################################
 
-# In this setup all submodules are at the same directory level as tauargus
-# i.e., the current Makefile is in ../tauargus
-CSPDIR           = ../CSP
-CRPDIR           = ../CRP
-TAUHITASDIR      = ../tauhitas
-TAUROUNDERDIR    = ../taurounder
-LIBTAUARGUSDIR   = ../libtauargus
+# The historical native targets default to the original sibling layout, but
+# callers can place components anywhere by overriding COMPONENT_SOURCE_ROOT
+# or any individual *DIR variable.
+COMPONENT_SOURCE_ROOT ?= ..
+CSPDIR           ?= $(COMPONENT_SOURCE_ROOT)/CSP
+CRPDIR           ?= $(COMPONENT_SOURCE_ROOT)/CRP
+TAUHITASDIR      ?= $(COMPONENT_SOURCE_ROOT)/tauhitas
+TAUROUNDERDIR    ?= $(COMPONENT_SOURCE_ROOT)/taurounder
+LIBTAUARGUSDIR   ?= $(COMPONENT_SOURCE_ROOT)/libtauargus
 
 32BIT            = true
 #32BIT            = false
@@ -91,3 +93,30 @@ rounder: CRP
 
 arguslib:
 	$(MAKE) $(MYMAKEFLAGS) clean all -C $(LIBTAUARGUSDIR)
+
+# Canonical Linux release entry points.  The historical Windows/NetBeans
+# targets above remain unchanged; Linux uses the locked CMake graph.
+TAUARGUS_RELEASE_IMAGE ?= tauargus-linux-release
+TAUARGUS_RELEASE_VERSION := $(strip $(shell sed -n '1p' VERSION))
+TAUARGUS_RELEASE_ARCHIVE ?= tauargus-$(TAUARGUS_RELEASE_VERSION)-linux-x86_64.tar.gz
+TAUARGUS_SOURCE_COMMIT ?= $(shell test -z "$$(git status --porcelain --untracked-files=normal)" && git rev-parse HEAD || echo working-tree)
+
+.PHONY: linux-configure linux-build linux-test linux-dist
+
+linux-configure:
+	cmake --preset linux-workspace
+
+linux-build: linux-configure
+	cmake --build --preset linux-workspace
+
+linux-test:
+	docker build --file containers/linux-toolchain.Dockerfile \
+		--build-arg TAUARGUS_COMMIT=$(TAUARGUS_SOURCE_COMMIT) \
+		--tag $(TAUARGUS_RELEASE_IMAGE) .
+
+linux-dist: linux-test
+	$(MKDIR) -p dist/linux
+	container=$$(docker create $(TAUARGUS_RELEASE_IMAGE)); \
+		trap 'docker rm "$$container" >/dev/null' EXIT; \
+		docker cp "$$container:/src/$(TAUARGUS_RELEASE_ARCHIVE)" \
+			dist/linux/$(TAUARGUS_RELEASE_ARCHIVE)

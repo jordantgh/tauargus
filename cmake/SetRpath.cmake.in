@@ -1,0 +1,13 @@
+file(GLOB native_files "${CMAKE_INSTALL_PREFIX}/lib/native/*.so*")
+foreach(native_file IN LISTS native_files)
+  if(NOT IS_SYMLINK "${native_file}")
+    execute_process(
+      COMMAND "@TAUARGUS_PATCHELF@" --set-rpath "\$ORIGIN" "${native_file}"
+      RESULT_VARIABLE result
+      OUTPUT_VARIABLE output
+      ERROR_VARIABLE error)
+    if(NOT result EQUAL 0)
+      message(FATAL_ERROR "Could not set native RPATH for ${native_file}: ${error}")
+    endif()
+  endif()
+endforeach()

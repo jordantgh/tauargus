@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "components": {
+    "CSP": {
+      "repository": "https://github.com/sdcTools/CSP.git",
+      "version": "upstream-9305d4c",
+      "commit": "9305d4c7802bac60c98c2dc69653c5c99b643184"
+    },
+    "CRP": {
+      "repository": "https://github.com/sdcTools/CRP.git",
+      "version": "upstream-7c3607c",
+      "commit": "7c3607c4a46a97139fd29d2df9dcab8b47177be7"
+    },
+    "tauhitas": {
+      "repository": "https://github.com/jordantgh/tauhitas.git",
+      "version": "v4.3.2.2-jordantgh.3",
+      "commit": "95607271c0c8381004e3d768761acde18a887204"
+    },
+    "taurounder": {
+      "repository": "https://github.com/sdcTools/taurounder.git",
+      "version": "upstream-master",
+      "commit": "b6342cadeffedbc8ac4397516b258e5a79c5e951"
+    },
+    "libtauargus": {
+      "repository": "https://github.com/sdcTools/libtauargus.git",
+      "version": "upstream-11841cc",
+      "commit": "11841ccf960264baf392e83f94e6e9e9d7e36a5d"
+    },
+    "arguslibrary": {
+      "repository": "https://github.com/sdcTools/arguslibrary.git",
+      "version": "upstream-a9eb975",
+      "commit": "a9eb975980393aaf41b727e915621fb31c9f38e6"
+    },
+    "checkTauArgus": {
+      "repository": "https://github.com/sdcTools/checkTauArgus.git",
+      "version": "upstream-d5dbee1",
+      "commit": "d5dbee1708efa205bdca0e6cc634690115d161c3"
+    }
+  },
+  "scip": {
+    "version": "3.1.1",
+    "soplex_version": "2.0.1",
+    "archive": "scipoptsuite-3.1.1.tgz",
+    "url": "https://github.com/jordantgh/tauargus/releases/download/deps-scipoptsuite-3.1.1/scipoptsuite-3.1.1.tgz",
+    "provenance_url": "https://scipopt.org/download/release/scipoptsuite-3.1.1.tgz",
+    "sha256": "6b3d6f787c6f34bb3e1044a2fce5d9fef6f14521549b2ce8fa6a65d5bdc63482"
+  }
+}
