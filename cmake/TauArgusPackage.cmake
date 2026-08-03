@@ -108,6 +108,11 @@ install(FILES "${CMAKE_BINARY_DIR}/java/ArgusLib.jar" DESTINATION lib)
 install(FILES "${CMAKE_SOURCE_DIR}/TauArgus.properties"
               "${CMAKE_SOURCE_DIR}/ErrorStrings.txt"
         DESTINATION .)
+install(FILES "${CMAKE_SOURCE_DIR}/README.md"
+              "${CMAKE_SOURCE_DIR}/VERSION"
+        DESTINATION .)
+install(FILES "${CMAKE_SOURCE_DIR}/docs/maintaining-the-fork.md"
+        DESTINATION docs)
 install(PROGRAMS "${TAUARGUS_LAUNCHER}" DESTINATION bin RENAME tauargus)
 install(FILES "${TAUARGUS_MANIFEST}" DESTINATION doc)
 install(FILES "${CMAKE_SOURCE_DIR}/components.lock.json"

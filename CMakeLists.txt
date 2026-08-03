@@ -1,8 +1,13 @@
 cmake_minimum_required(VERSION 3.25)
 project(TauArgus LANGUAGES C CXX)
 
-set(TAUARGUS_RELEASE_VERSION "4.2.5.3-jordantgh.5" CACHE STRING
-    "Tau-Argus distribution version")
+# VERSION is the single release identifier used by CMake, CPack, Make, and CI.
+file(STRINGS "${CMAKE_SOURCE_DIR}/VERSION" TAUARGUS_RELEASE_VERSION
+     LIMIT_COUNT 1)
+string(STRIP "${TAUARGUS_RELEASE_VERSION}" TAUARGUS_RELEASE_VERSION)
+if(NOT TAUARGUS_RELEASE_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+-jordantgh\\.[0-9]+$")
+  message(FATAL_ERROR "Invalid Tau-Argus release version: ${TAUARGUS_RELEASE_VERSION}")
+endif()
 
 include(GNUInstallDirs)
 include(CTest)

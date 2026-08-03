@@ -11,9 +11,13 @@
     <description>Builds, tests, and runs the project TauArgus.</description>
     <import file="nbproject/build-impl.xml"/>
     
-    <target name="-post-jar">
-        <copy file="${dist.jar}" todir="${basedir}"/> <!-- copy build jar file to main tauargus directory -->
+    <!-- The legacy build still refreshes the root JAR by default. The CMake
+         integration sets skip.root.jar.copy because its outputs belong in the
+         separate CMake build directory, never in this source checkout. -->
+    <target name="-copy-root-jar" unless="skip.root.jar.copy">
+        <copy file="${dist.jar}" todir="${basedir}"/>
     </target>
+    <target name="-post-jar" depends="-copy-root-jar"/>
     <!--
 
     There exist several targets which are by default empty and which can be 

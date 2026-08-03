@@ -1,4 +1,5 @@
 include(FetchContent)
+include("${CMAKE_SOURCE_DIR}/cmake/SourceSnapshot.cmake")
 
 set(TAUARGUS_LOCK_FILE "${CMAKE_SOURCE_DIR}/components.lock.json" CACHE FILEPATH
     "Tau-Argus component lock file")
@@ -63,17 +64,25 @@ foreach(component IN ITEMS CSP CRP tauhitas taurounder libtauargus arguslibrary 
   tauargus_component_path("${component}" TAUARGUS_${component}_SOURCE_DIR)
 endforeach()
 
-# Record each checkout's pre-build status.  Workspace presets may start dirty,
-# so verification compares against this snapshot rather than requiring clean
-# inputs; release presets still enforce the locked commit above.
-set(TAUARGUS_COMPONENT_NAMES CSP CRP tauhitas taurounder libtauargus arguslibrary checkTauArgus)
+# Record the main repository and each component's pre-build status. Workspace
+# presets may start dirty, so verification compares against this snapshot
+# rather than requiring clean inputs; release presets still enforce the locked
+# component commits above.
+set(TAUARGUS_COMPONENT_NAMES tauargus CSP CRP tauhitas taurounder libtauargus arguslibrary checkTauArgus)
 set(TAUARGUS_STATUS_DIR "${CMAKE_BINARY_DIR}/component-status")
 file(MAKE_DIRECTORY "${TAUARGUS_STATUS_DIR}")
 set(TAUARGUS_COMPONENT_PATHS "${CMAKE_BINARY_DIR}/component-paths.txt")
-if(NOT EXISTS "${TAUARGUS_COMPONENT_PATHS}")
-  file(WRITE "${TAUARGUS_COMPONENT_PATHS}" "")
-  foreach(component IN LISTS TAUARGUS_COMPONENT_NAMES)
+file(WRITE "${TAUARGUS_COMPONENT_PATHS}" "")
+foreach(component IN LISTS TAUARGUS_COMPONENT_NAMES)
+  if(component STREQUAL "tauargus")
+    set(component_dir "${CMAKE_SOURCE_DIR}")
+  else()
     set(component_dir "${TAUARGUS_${component}_SOURCE_DIR}")
+  endif()
+  if(component STREQUAL "tauargus")
+    tauargus_write_source_snapshot(
+      "${component_dir}" "${TAUARGUS_STATUS_DIR}/${component}.status")
+  else()
     execute_process(COMMAND git -C "${component_dir}" status --porcelain --untracked-files=all
       OUTPUT_VARIABLE component_status OUTPUT_STRIP_TRAILING_WHITESPACE
       RESULT_VARIABLE component_status_result)
@@ -81,9 +90,9 @@ if(NOT EXISTS "${TAUARGUS_COMPONENT_PATHS}")
       message(FATAL_ERROR "Cannot inspect component source status: ${component_dir}")
     endif()
     file(WRITE "${TAUARGUS_STATUS_DIR}/${component}.status" "${component_status}\n")
-    file(APPEND "${TAUARGUS_COMPONENT_PATHS}" "${component}|${component_dir}\n")
-  endforeach()
-endif()
+  endif()
+  file(APPEND "${TAUARGUS_COMPONENT_PATHS}" "${component}|${component_dir}\n")
+endforeach()
 
 string(JSON TAUARGUS_SCIP_VERSION GET "${TAUARGUS_LOCK_JSON}" scip version)
 string(JSON TAUARGUS_SOPLEX_VERSION GET "${TAUARGUS_LOCK_JSON}" scip soplex_version)

@@ -13,8 +13,8 @@
     },
     "tauhitas": {
       "repository": "https://github.com/jordantgh/tauhitas.git",
-      "version": "v4.3.2.2-jordantgh.2",
-      "commit": "7882f08c5c61354863ae9b6ec36c64c00a1d6cf4"
+      "version": "v4.3.2.2-jordantgh.3",
+      "commit": "95607271c0c8381004e3d768761acde18a887204"
     },
     "taurounder": {
       "repository": "https://github.com/sdcTools/taurounder.git",

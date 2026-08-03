@@ -1,126 +1,139 @@
-> [!NOTE]
-> This fork maintains portability and headless-execution improvements for
-> Tau-Argus. It preserves the interactive desktop application while allowing
-> batch processing on systems without a graphical display, and replaces
-> machine-specific paths with project-local, platform-neutral paths. The
-> upstream project is [sdcTools/tauargus](https://github.com/sdcTools/tauargus).
-> The Linux build is maintained here as a locked CMake/Ninja graph: generated
-> bindings and native outputs stay in the build directory, and releases record
-> the exact component revisions and toolchain inputs.
+# Tau-Argus
 
-<!-- badges: start -->
-[![GitHub last
-commit](https://img.shields.io/github/last-commit/sdcTools/tauargus.svg?logo=github)](https://github.com/sdcTools/tauargus/commits/master)
-<!-- badges: end -->
-# Tau-Argus Open Source [![Mentioned in Awesome Official Statistics ](https://awesome.re/mentioned-badge.svg)](http://www.awesomeofficialstatistics.org)
-Software to apply Statistical Disclosure Control techniques
+Tau-Argus applies statistical disclosure control techniques to tabular data.
+This fork follows [sdcTools/tauargus](https://github.com/sdcTools/tauargus) and
+maintains a portable, headless batch mode plus a complete Linux x86_64 build.
+The desktop application and the existing Windows project remain available.
 
-Copyright 2014 Statistics Netherlands
+Linux releases are built from the source in this repository and the exact
+component revisions in [`components.lock.json`](components.lock.json). During
+a Linux build, CMake writes generated bindings, compiled libraries, and other
+outputs to a separate build directory, leaving the checked-out source
+repositories unchanged. It then tests the installed application and packages
+a minimized Java runtime.
 
-This program is free software; you can redistribute it and/or 
-modify it under the terms of the European Union Public Licence 
-(EUPL) version 1.2, as published by the European Commission.
+## Run the Linux release
 
-You can find the text of the EUPL v1.2 on
-https://joinup.ec.europa.eu/software/page/eupl/licence-eupl
+The release archive is self-contained and does not require a system Java
+installation. Download the archive and checksum from the
+[GitHub release](https://github.com/jordantgh/tauargus/releases/tag/v4.2.5.3-jordantgh.6):
 
-This software is distributed on an "AS IS" basis without
-warranties or conditions of any kind, either express or implied.
+```sh
+version=4.2.5.3-jordantgh.6
+archive="tauargus-${version}-linux-x86_64.tar.gz"
+curl -fLO "https://github.com/jordantgh/tauargus/releases/download/v${version}/${archive}"
+curl -fLO "https://github.com/jordantgh/tauargus/releases/download/v${version}/${archive}.sha256"
+sha256sum --check "${archive}.sha256"
+tar -xzf "${archive}"
+cd "tauargus-${version}-linux-x86_64"
+bin/tauargus --help
+```
 
-## Building from source
+Run a batch file by passing its path and, optionally, a logbook, temporary
+directory, and batch-data directory:
 
-### Linux release build
+```sh
+bin/tauargus /path/to/job.arb /path/to/logbook.txt
+```
 
-The supported Linux x86_64 build uses the pinned component commits in
-`components.lock.json`. It generates SWIG bindings, compiles the native
-libraries, builds the Java artifacts in isolated directories, runs the CTest
-batch/runtime checks, and creates a relocatable archive:
+Relative input paths are resolved from the batch file directory first and
+then from the optional batch-data directory.
+
+## Build from source
+
+### Reproducible Linux build
+
+Docker and GNU Make are the only host requirements for the canonical build.
+The container pins Debian by image digest, uses a fixed Debian package
+snapshot, fetches the locked component commits, runs all CTest checks, and
+creates the release archive:
+
+```sh
+make linux-test
+make linux-dist
+```
+
+The tested archive is written to `dist/linux/`. The build does not patch,
+rewrite, or generate files in any component source tree.
+
+### Direct CMake build
+
+A direct Linux build requires CMake 3.25 or newer, Ninja, GCC/G++, Make, Git,
+SWIG, Ant, JDK 17, Python 3, `patchelf`, binutils, and network access to the
+locked repositories and SCIP archive. This is useful for development; use the
+container entry points above when producing a release.
+
+To fetch the locked sources, build, test, install, and package:
 
 ```sh
 cmake --preset linux-release
-cmake --build --preset linux-release
+cmake --build --preset linux-release --parallel
 ctest --preset linux-release --output-on-failure
-cmake --install .tauargus-build/cmake-release --prefix dist/linux
+cmake --install .tauargus-build/cmake-release --prefix dist/linux-install
+cpack --config .tauargus-build/cmake-release/CPackConfig.cmake
 ```
 
-For development against local component checkouts, set
-`TAUARGUS_COMPONENT_SOURCE_ROOT` to the directory containing those checkouts
-and use `linux-workspace`. It allows pre-existing component edits but fails if
-the build itself changes a component checkout:
+To develop against existing component checkouts, set
+`TAUARGUS_COMPONENT_SOURCE_ROOT` to a directory containing checkouts named
+`CSP`, `CRP`, `tauhitas`, `taurounder`, `libtauargus`, `arguslibrary`, and
+`checkTauArgus`:
 
 ```sh
-export TAUARGUS_COMPONENT_SOURCE_ROOT=/path/to/component-checkouts
+export TAUARGUS_COMPONENT_SOURCE_ROOT=/path/to/components
 cmake --preset linux-workspace
-cmake --build --preset linux-workspace
+cmake --build --preset linux-workspace --parallel
 ctest --preset linux-workspace --output-on-failure
 ```
 
-`make linux-test` runs the same release build and tests in the pinned
-toolchain container; `make linux-dist` exports the tested CPack archive.
+The workspace preset permits pre-existing local edits. It records the status
+of each component when CMake configures and fails if generation, compilation,
+installation, or tests introduce any additional source-tree changes.
 
-### Existing Ant/NetBeans build
+The build preserves the JNI names expected by Java:
+`libTauHitas.so`, `libTauRounder.so`, and `libTauArgusJava.so`. Generated SWIG
+sources, Java classes, native objects, installed files, and fetched release
+dependencies all live under `.tauargus-build/`.
 
-Tau-Argus is a NetBeans-generated Ant project that targets Java 8 bytecode.
-This repository contains the Java application, but it is not by itself a
-complete source distribution: several Java classes are generated by SWIG from
-the native Tau-Argus components before the Ant build runs.
+### Existing Windows and NetBeans build
 
-A complete build requires:
+The upstream NetBeans/Ant project and Windows native build remain unchanged.
+They require matching component sources, generated SWIG bindings, native
+libraries, and `ArgusLib.jar`; running Ant alone builds only the Java
+application, not a complete distribution. The historical NetBeans platform
+property `JDK_1.8_Zulu_32_bit` is only a property name and can point to a
+compatible installed JDK.
 
-- Apache Ant and a JDK supported by Ant; the current build is validated with
-  JDK 17.
-- SWIG and a C/C++ toolchain appropriate for the target platform.
-- Matching source revisions of
-  [`libtauargus`](https://github.com/sdcTools/libtauargus),
-  [`tauhitas`](https://github.com/sdcTools/tauhitas), and
-  [`taurounder`](https://github.com/sdcTools/taurounder), together with their
-  own solver and native dependencies.
-- A matching `ArgusLib.jar`, normally built from
-  [`arguslibrary`](https://github.com/sdcTools/arguslibrary).
-
-Before invoking Ant, generate the SWIG Java bindings from:
-
-- `libtauargus/src/TauArgusJava.swg` with package
-  `tauargus.extern.dataengine`, placing the generated Java files in
-  `src/tauargus/extern/dataengine/`.
-- `tauhitas/hitasctrl.swg` with package `tauargus.extern.tauhitas`, placing the
-  generated Java files in `src/tauargus/extern/tauhitas/`.
-- `taurounder/RounderCtrl.swg` with package
-  `tauargus.extern.taurounder`, placing the generated Java files in
-  `src/tauargus/extern/taurounder/`.
-
-Compile the corresponding native libraries for the target platform, and copy
-the matching ArgusLib build to `lib/ArgusLib.jar`. The other Java dependencies
-are resolved from the repository-local `lib/` directory.
-
-The project retains the upstream NetBeans platform identifier
-`JDK_1.8_Zulu_32_bit`. For command-line builds, point that identifier at your
-installed JDK. The name is only a project property and does not require a Zulu
-or 32-bit JDK.
-
-On Linux or macOS:
+The legacy Java command is:
 
 ```sh
 ant -Dplatforms.JDK_1.8_Zulu_32_bit.home="$JAVA_HOME" clean jar
 ```
 
-On PowerShell:
+See [`doc/README.MD`](doc/README.MD) and the upstream project history for the
+original Windows-oriented instructions.
 
-```powershell
-ant "-Dplatforms.JDK_1.8_Zulu_32_bit.home=$env:JAVA_HOME" clean jar
-```
+## Maintaining the fork
 
-The build writes `dist/TauArgus.jar` and copies the same JAR to the repository
-root as `TauArgus.jar`.
+[`docs/maintaining-the-fork.md`](docs/maintaining-the-fork.md) describes the
+source-of-truth rules, upstream synchronization, component lock updates,
+branch strategy, and release-to-Docker handoff.
 
-The Ant command builds the Java application only. To run it, make the matching
-`TauArgusJava`, `TauHitas`, and `TauRounder` native libraries available through
-the JVM's native-library search path.
+## User guides
 
-## Getting started
-A document describing step-by-step the basics of Tau-Argus is available [**here**](https://github.com/sdcTools/manuals/blob/master/tau-argus/Step-by-step%20test%20procedure%20%20TauArgus.pdf).</br> This document is based on version 4.1.7 build 4.
+The upstream manuals include a
+[step-by-step procedure](https://github.com/sdcTools/manuals/blob/master/tau-argus/Step-by-step%20test%20procedure%20%20TauArgus.pdf),
+a [Getting Started PDF](https://github.com/sdcTools/manuals/blob/master/tau-argus/Getting%20started%20with%20TauArgus.pdf),
+and [animated examples](https://github.com/sdcTools/manuals/blob/master/tau-argus/Tau-Argus%20in%20animated%20gif.zip).
+These documents describe older Tau-Argus versions, but the core concepts are
+still relevant.
 
-There is a Getting Started document available in [**ppt-format**](https://github.com/sdcTools/manuals/blob/master/tau-argus/Getting%20started%20with%20TauArgus.ppt) as well as in [**pdf-format**](https://github.com/sdcTools/manuals/blob/master/tau-argus/Getting%20started%20with%20TauArgus.pdf).</br> This document is based on an older version (3.x) of Tau-Argus. The basics are still the same though.
+## Licence
 
-There are also some [**animated gifs**](https://github.com/sdcTools/manuals/blob/master/tau-argus/Tau-Argus%20in%20animated%20gif.zip) illustrating some actions in Tau-Argus.</br>
-These gifs were produced using an older version (3.x) of Tau-Argus. The basics are still the same though.
+Copyright 2014 Statistics Netherlands.
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the European Union Public Licence (EUPL) version 1.2, as
+published by the European Commission. See [`LICENSE`](LICENSE).
+
+This software is distributed on an "AS IS" basis without warranties or
+conditions of any kind, either express or implied.

@@ -1,6 +1,7 @@
 /nbproject/private/
 .tauargus-build/
 _CPack_Packages/
+__pycache__/
 *.tar.gz
 /build/
 /dist/
