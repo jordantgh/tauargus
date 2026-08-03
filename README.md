@@ -5,12 +5,15 @@ This fork follows [sdcTools/tauargus](https://github.com/sdcTools/tauargus) and
 maintains a portable, headless batch mode plus a complete Linux x86_64 build.
 The desktop application and the existing Windows project remain available.
 
-Linux releases are built from the source in this repository and the exact
-component revisions in [`components.lock.json`](components.lock.json). During
-a Linux build, CMake writes generated bindings, compiled libraries, and other
-outputs to a separate build directory, leaving the checked-out source
-repositories unchanged. It then tests the installed application and packages
-a minimized Java runtime.
+The Tau-Argus application in this repository depends on supporting projects
+such as TauHiTaS, TauRounder, libtauargus, CSP, and CRP. Linux releases combine
+them using the exact revisions recorded in
+[`components.lock.json`](components.lock.json). CMake downloads those
+dependencies, or uses source folders supplied by a developer, but does not
+write build output into them. Generated bindings, compiled libraries, and
+other outputs go under `.tauargus-build/`, so neither this repository nor the
+supporting projects are modified by the Linux build. CMake then tests the
+installed application and packages a minimized Java runtime.
 
 ## Run the Linux release
 
