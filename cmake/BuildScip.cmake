@@ -5,50 +5,37 @@ endif()
 if(NOT DEFINED MAKE_EXECUTABLE)
   set(MAKE_EXECUTABLE make)
 endif()
+find_program(TAUARGUS_TAR_EXECUTABLE tar REQUIRED)
+find_program(TAUARGUS_PATCHELF_EXECUTABLE patchelf REQUIRED)
 
 # SCIP/SoPlex are distributed as an outer suite archive containing the
 # component archives.  Unpack those inner archives in the external build
 # directory; this is the supplied build layout, not a source patch.
-if(EXISTS "${SUITE_DIR}/soplex-${SOPLEX_VERSION}.tgz" AND
-   NOT EXISTS "${SUITE_DIR}/soplex-${SOPLEX_VERSION}")
-  execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E tar xzf
-            "${SUITE_DIR}/soplex-${SOPLEX_VERSION}.tgz"
-    WORKING_DIRECTORY "${SUITE_DIR}"
-    RESULT_VARIABLE result
-  )
+file(MAKE_DIRECTORY "${SUITE_DIR}")
+file(GLOB extracted_entries LIST_DIRECTORIES TRUE "${SCIP_ROOT}/*")
+foreach(entry IN LISTS extracted_entries)
+  if(NOT entry STREQUAL "${SUITE_DIR}" AND NOT entry STREQUAL "${SCIP_ROOT}/downloads")
+    get_filename_component(entry_name "${entry}" NAME)
+    file(RENAME "${entry}" "${SUITE_DIR}/${entry_name}")
+  endif()
+endforeach()
+
+file(GLOB soplex_archives LIST_DIRECTORIES FALSE "${SUITE_DIR}/soplex-*.tgz")
+foreach(soplex_archive IN LISTS soplex_archives)
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E tar xzf "${soplex_archive}"
+    WORKING_DIRECTORY "${SUITE_DIR}" RESULT_VARIABLE result)
   if(NOT result EQUAL 0)
     message(FATAL_ERROR "SoPlex archive extraction failed with exit code ${result}")
   endif()
-endif()
-if(EXISTS "${SUITE_DIR}/scip-${SCIP_VERSION}.tgz" AND
-   NOT EXISTS "${SUITE_DIR}/scip-${SCIP_VERSION}")
-  execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E tar xzf
-            "${SUITE_DIR}/scip-${SCIP_VERSION}.tgz"
-    WORKING_DIRECTORY "${SUITE_DIR}"
-    RESULT_VARIABLE result
-  )
+endforeach()
+file(GLOB scip_archives LIST_DIRECTORIES FALSE "${SUITE_DIR}/scip-*.tgz")
+foreach(scip_archive IN LISTS scip_archives)
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E tar xzf "${scip_archive}"
+    WORKING_DIRECTORY "${SUITE_DIR}" RESULT_VARIABLE result)
   if(NOT result EQUAL 0)
     message(FATAL_ERROR "SCIP archive extraction failed with exit code ${result}")
   endif()
-endif()
-
-set(soplex_dir "${SUITE_DIR}/soplex-${SOPLEX_VERSION}")
-set(scip_dir "${SUITE_DIR}/scip-${SCIP_VERSION}")
-if(NOT EXISTS "${soplex_dir}" OR NOT EXISTS "${scip_dir}")
-  # ExternalProject extracts this archive at its SOURCE_DIR. The historical
-  # Docker recipe extracted it one directory higher, so normalize the
-  # temporary build workspace without touching any Git component checkout.
-  file(MAKE_DIRECTORY "${SUITE_DIR}")
-  file(GLOB extracted_entries LIST_DIRECTORIES TRUE "${SCIP_ROOT}/*")
-  foreach(entry IN LISTS extracted_entries)
-    if(NOT entry STREQUAL "${SUITE_DIR}" AND NOT entry STREQUAL "${SCIP_ROOT}/downloads")
-      get_filename_component(entry_name "${entry}" NAME)
-      file(RENAME "${entry}" "${SUITE_DIR}/${entry_name}")
-    endif()
-  endforeach()
-endif()
+endforeach()
 
 set(soplex_dir "${SUITE_DIR}/soplex-${SOPLEX_VERSION}")
 set(scip_dir "${SUITE_DIR}/scip-${SCIP_VERSION}")
@@ -92,4 +79,21 @@ file(GLOB native_libraries
 )
 foreach(library IN LISTS native_libraries)
   file(COPY "${library}" DESTINATION "${NATIVE_DIR}")
+endforeach()
+
+# The supplied SCIP makefiles do not assign SONAMEs to their shared objects.
+# Give the staged generated libraries stable basename identities before CMake
+# links the component targets; this keeps the installed dependency graph
+# relocatable without modifying the downloaded solver sources.
+foreach(library_name IN ITEMS libscip.so libobjscip.so liblpispx2.so
+                             libnlpi.cppad.so libsoplex.so)
+  if(EXISTS "${NATIVE_DIR}/${library_name}")
+    execute_process(
+      COMMAND "${TAUARGUS_PATCHELF_EXECUTABLE}" --set-soname "${library_name}"
+              "${NATIVE_DIR}/${library_name}"
+      RESULT_VARIABLE result)
+    if(NOT result EQUAL 0)
+      message(FATAL_ERROR "Could not assign SONAME to ${library_name}")
+    endif()
+  endif()
 endforeach()

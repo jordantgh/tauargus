@@ -45,7 +45,8 @@ set(TAUARGUS_SCIP_LIB_DIR "${TAUARGUS_NATIVE_DIR}")
 function(tauargus_import_scip_library target filename)
   add_library("${target}" SHARED IMPORTED GLOBAL)
   set_target_properties("${target}" PROPERTIES
-    IMPORTED_LOCATION "${TAUARGUS_NATIVE_DIR}/${filename}")
+    IMPORTED_LOCATION "${TAUARGUS_NATIVE_DIR}/${filename}"
+    IMPORTED_SONAME "${filename}")
   add_dependencies("${target}" tauargus_scip_external)
 endfunction()
 
