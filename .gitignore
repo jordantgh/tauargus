@@ -1,4 +1,5 @@
 /nbproject/private/
+.tauargus-build/
 /build/
 /dist/
 /*.log

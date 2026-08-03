@@ -1,0 +1,58 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "linux-workspace",
+      "displayName": "Linux workspace build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/.tauargus-build/cmake-workspace",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TAUARGUS_COMPONENT_SOURCE_ROOT": "${sourceDir}/..",
+        "TAUARGUS_ENFORCE_LOCK": "OFF",
+        "TAUARGUS_BUNDLE_JRE": "OFF"
+      }
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Locked Linux release build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/.tauargus-build/cmake-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TAUARGUS_COMPONENT_SOURCE_ROOT": "",
+        "TAUARGUS_ENFORCE_LOCK": "ON",
+        "TAUARGUS_BUNDLE_JRE": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-workspace",
+      "configurePreset": "linux-workspace",
+      "targets": ["tauargus-java"]
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "targets": ["tauargus-java"]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-workspace",
+      "configurePreset": "linux-workspace",
+      "output": {"outputOnFailure": true}
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "output": {"outputOnFailure": true}
+    }
+  ]
+}
